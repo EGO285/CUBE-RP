@@ -37,7 +37,7 @@ const { askAI, analyserImage } = require("./src/aiClient");
 const { pickStickerBuffer } = require("./src/stickerManager");
 const { useUpstashAuthState } = require("./src/upstashAuth");
 const { handleGroupCommand, userPart } = require("./src/groupCommands");
-const { handleMatchCommand } = require("./src/match");
+const { handleMatchCommand, getMatch } = require("./src/match");
 const { RULES } = require("./src/rules");
 const groupStore = require("./src/groupStore");
 
@@ -454,7 +454,10 @@ async function handleMessage(sock, msg) {
     const history = await getHistory(chatId);
     const messages = [...history, { role: "user", content: cleanText }];
     const reglesContext = await buildReglesContext(chatId);
-    const { text: reply, emotion } = await askAI(messages, reglesContext, isOwner);
+    // Règlement complet seulement en contexte d'arbitrage (sinon on économise les tokens Groq).
+    const arbitrage = !!getMatch(chatId) ||
+        /\barbitr|duel|pav[ée]|\btour\b|\bmatch\b|composite|p[ée]nalty|gardien|\bfiche\b|dribble|\bpasse\b|\btir\b|\bbut\b/i.test(cleanText);
+    const { text: reply, emotion } = await askAI(messages, reglesContext, isOwner, arbitrage);
 
     await addTurn(chatId, "user", cleanText);
     await addTurn(chatId, "assistant", reply);

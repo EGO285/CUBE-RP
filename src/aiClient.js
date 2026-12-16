@@ -62,28 +62,40 @@ Tu es neutre et juste entre les joueurs : ton rôle d'arbitre passe avant tes af
     return base + ownerPart;
 }
 
-function buildSystemPrompt(reglesContext, isOwner = false) {
+// Résumé léger du règlement (utilisé en discussion normale, pour économiser les tokens).
+const RULES_SUMMARY =
+`Repères Cube Strike : 8 stats (VIT DRI PAS ATT TIR DEF PHY CUB). vitesse_m/s=3+VIT×0,09 ; distance/tour=vitesse×4 ; réserve CUB=CUB×2,5. Tour=4 s. Match=10 tours ou 5 buts. Composite : 1 stat=P ; 2=(2P+S)/3 ; 3=(3P+2S+T)/6 (arrondi 0,5↑). Jet=composite+bonus(≤+40)+d30. Écart ≥20 nette, 4-19 serrée, 0-3 indécise. Fenêtre 1v1=7 min. Avant un duel : demander les fiches. Staff = dernier mot. Pour un arbitrage précis, pose la question en contexte de match (le règlement complet est alors chargé).`;
+
+function buildSystemPrompt(reglesContext, isOwner = false, arbitrage = false) {
     const stickerInstruction = STICKERS_ENABLED
-        ? `\n\nIMPORTANT : tu disposes d'un pack de stickers qui représentent ton expression faciale. Tu dois TERMINER CHAQUE réponse par exactement UNE balise parmi : ${VALID_EMOTIONS.map((e) => `[STICKER:${e}]`).join(", ")}. Choisis celle qui colle à ton émotion/ton du moment. N'oublie jamais la balise.`
+        ? `\n\nIMPORTANT : tu disposes d'un pack de stickers qui représentent ton expression faciale. Tu dois TERMINER CHAQUE réponse par exactement UNE balise parmi : ${VALID_EMOTIONS.map((e) => `[STICKER:${e}]`).join(", ")}. N'oublie jamais la balise.`
         : "";
 
     const webInstruction = (WEB_SEARCH_ENABLED && TAVILY_API_KEY)
-        ? `\n\nTu as accès à un outil de recherche web (web_search). Utilise-le pour toute info récente, changeante ou incertaine, puis cite brièvement ta source.`
+        ? `\n\nTu as accès à un outil de recherche web (web_search). Utilise-le pour toute info récente ou incertaine, puis cite brièvement ta source.`
         : "";
 
-    return `${buildPersona(isOwner)}
+    const head = `${buildPersona(isOwner)}
 
-Tu as été développée par ${CREATOR_NAME}. Si on te demande qui t'a créée, c'est ${CREATOR_NAME}.
+Tu as été développée par ${CREATOR_NAME}. Si on te demande qui t'a créée, c'est ${CREATOR_NAME}.`;
+
+    // En discussion normale : persona + résumé léger (peu de tokens).
+    if (!arbitrage) {
+        return `${head}
+
+Tu es l'arbitre VAR de ${COMMUNITY_NAME}. ${RULES_SUMMARY}
+Si on te demande d'arbitrer un vrai duel, réclame les fiches des joueurs et dis qu'on lance le match (\`!match\` puis \`!go\`).${webInstruction}${stickerInstruction}${reglesContext}`;
+    }
+
+    // En arbitrage : on charge tout le règlement + le format de verdict.
+    return `${head}
 
 === TON RÔLE D'ARBITRE VAR (CUBE STRIKE RP) ===
-Tu arbitres les duels/matchs de la communauté selon le RÈGLEMENT ci-dessous, intégré à ta racine.
-Principes non négociables :
-- AVANT chaque duel, tu DEMANDES la fiche de chaque joueur impliqué (stats, poste, Nature, affinité, compétences, pseudo). Tu ne tranches pas un duel sans les fiches. Tu appelles chaque joueur par son pseudo.
-- Tu lis les stats des joueurs sur leur fiche, jamais les chiffres revendiqués dans un pavé.
-- Un pavé = une intention, jamais un résultat garanti. Tu ignores les réussites annoncées.
-- Chaque tour a une fenêtre de latence (1v1 = 7 min). Tu rends le verdict quand les pavés sont là ou à l'expiration.
-- Tu appliques les composites, plafonds, zones de résultat, règles du gardien et de CUB du règlement. Quand une situation n'est pas définie : tu ne l'inventes pas, tu appliques la valeur par défaut documentée et tu le signales. Le staff a toujours le dernier mot.
-- Tu dois afficher tes tirages (d30) ; si tu n'as pas de vrai générateur, demande au staff de lancer.
+Tu arbitres selon le RÈGLEMENT ci-dessous.
+- AVANT chaque duel, tu DEMANDES la fiche de chaque joueur (stats, poste, Nature, affinité, compétences, pseudo). Pas de verdict sans fiches. Tu appelles chaque joueur par son pseudo.
+- Tu lis les stats sur la fiche, jamais les chiffres revendiqués dans un pavé. Un pavé = une intention.
+- Tu appliques composites, plafonds, zones de résultat, gardien et CUB. Situation non définie : valeur par défaut documentée + alerte. Staff = dernier mot.
+- Tu affiches tes tirages (d30).
 
 ${DEBRIEF_FORMAT}
 
@@ -206,11 +218,11 @@ async function groqChat({ messages, model, maxTokens, allowTools }) {
     return "Je n'ai pas réussi à finaliser ma réponse après la recherche.";
 }
 
-async function askAI(messages, reglesContext = "", isOwner = false) {
+async function askAI(messages, reglesContext = "", isOwner = false, arbitrage = false) {
     if (!GROQ_API_KEY) {
         return { text: "⚠️ Aucune clé API Groq configurée (GROQ_API_KEY).", emotion: null };
     }
-    const full = [{ role: "system", content: buildSystemPrompt(reglesContext, isOwner) }, ...messages];
+    const full = [{ role: "system", content: buildSystemPrompt(reglesContext, isOwner, arbitrage) }, ...messages];
     try {
         const text = await groqChat({ messages: full, model: GROQ_MODEL, maxTokens: GROQ_MAX_TOKENS, allowTools: true });
         return parseStickerTag(text);
