@@ -1,0 +1,21 @@
+{
+  "name": "cube-strike-anri",
+  "version": "1.0.0",
+  "description": "Anri — bot WhatsApp arbitre VAR de CUBE STRIKE RP (Groq + Tavily). Développée par EGO ATLAS.",
+  "main": "index.js",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "@hapi/boom": "^10.0.1",
+    "@upstash/redis": "^1.34.0",
+    "@whiskeysockets/baileys": "^6.7.9",
+    "dotenv": "^16.6.1",
+    "pino": "^9.4.0",
+    "qrcode": "^1.5.4"
+  }
+}

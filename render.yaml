@@ -1,0 +1,61 @@
+services:
+  - type: web
+    name: cube-strike-anri
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: BOT_NAME
+        value: Anri
+      - key: CREATOR_NAME
+        value: EGO ATLAS
+      - key: STUDIO_NAME
+        value: EGO ATLAS
+      - key: COMMUNITY_NAME
+        value: CUBE STRIKE RP
+      - key: BOT_PHONE_NUMBER
+        value: "22361872227"
+      # lid du bot Anri (vu via !whoami une fois connecté). Laisse vide au début.
+      - key: BOT_LID
+        sync: false
+      - key: OWNER_NUMBERS
+        value: "33665384876"
+      - key: OWNER_LIDS
+        sync: false
+      - key: ANRI_MODE
+        value: "true"
+      - key: USE_QR_CODE
+        value: "true"
+      - key: QR_SECRET
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-20b
+      - key: GROQ_VISION_MODEL
+        value: meta-llama/llama-4-scout-17b-16e-instruct
+      - key: TAVILY_API_KEY
+        sync: false
+      - key: WEB_SEARCH_ENABLED
+        value: "true"
+      - key: TOUR_MINUTES_1V1
+        value: "7"
+      - key: HISTORY_LIMIT
+        value: "30"
+      - key: SESSION_IN_UPSTASH
+        value: "true"
+      - key: SESSION_KEY
+        value: baileys:session:cubestrike
+      - key: PREFIX
+        value: "!"
+      - key: DEBUG
+        value: "false"
+      - key: UPSTASH_REDIS_REST_URL
+        sync: false
+      - key: UPSTASH_REDIS_REST_TOKEN
+        sync: false
+      - key: STICKERS_ENABLED
+        value: "true"
+      - key: STICKER_PROBABILITY
+        value: "1"
