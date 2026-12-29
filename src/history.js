@@ -15,9 +15,15 @@ async function getHistory(chatId) {
     }
 }
 
+const MAX_ASSISTANT_CHARS = 400;
+
 async function addTurn(chatId, role, content) {
+    const stored = role === "assistant" && content.length > MAX_ASSISTANT_CHARS
+        ? content.slice(0, MAX_ASSISTANT_CHARS) + "…"
+        : content;
+
     const history = await getHistory(chatId);
-    history.push({ role, content });
+    history.push({ role, content: stored });
 
     const trimmed = history.length > HISTORY_LIMIT ? history.slice(-HISTORY_LIMIT) : history;
 

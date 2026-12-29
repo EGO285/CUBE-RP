@@ -222,11 +222,20 @@ async function askAI(messages, reglesContext = "", isOwner = false, arbitrage = 
     if (!GROQ_API_KEY) {
         return { text: "⚠️ Aucune clé API Groq configurée (GROQ_API_KEY).", emotion: null };
     }
-    const full = [{ role: "system", content: buildSystemPrompt(reglesContext, isOwner, arbitrage) }, ...messages];
+    const system = { role: "system", content: buildSystemPrompt(reglesContext, isOwner, arbitrage) };
     try {
-        const text = await groqChat({ messages: full, model: GROQ_MODEL, maxTokens: GROQ_MAX_TOKENS, allowTools: true });
+        const text = await groqChat({ messages: [system, ...messages], model: GROQ_MODEL, maxTokens: GROQ_MAX_TOKENS, allowTools: true });
         return parseStickerTag(text);
     } catch (err) {
+        if (err.message.startsWith("Groq 413")) {
+            // Requête trop lourde : on retente avec seulement les derniers messages.
+            try {
+                const text = await groqChat({ messages: [system, ...messages.slice(-3)], model: GROQ_MODEL, maxTokens: GROQ_MAX_TOKENS, allowTools: false });
+                return parseStickerTag(text);
+            } catch (err2) {
+                console.error("[aiClient] Retry 413 échoué:", err2);
+            }
+        }
         console.error("[aiClient] Exception:", err);
         return { text: `⚠️ Souci technique : ${err.message}`, emotion: null };
     }

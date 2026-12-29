@@ -42,7 +42,7 @@ module.exports = {
     GROQ_API_KEY: process.env.GROQ_API_KEY,
     GROQ_MODEL: process.env.GROQ_MODEL || "openai/gpt-oss-20b",
     GROQ_VISION_MODEL: process.env.GROQ_VISION_MODEL || "meta-llama/llama-4-scout-17b-16e-instruct",
-    GROQ_MAX_TOKENS: parseInt(process.env.GROQ_MAX_TOKENS || "1200", 10),
+    GROQ_MAX_TOKENS: parseInt(process.env.GROQ_MAX_TOKENS || "800", 10),
 
     // --- Tavily (recherche web) ---
     TAVILY_API_KEY: process.env.TAVILY_API_KEY,
@@ -54,7 +54,7 @@ module.exports = {
     STICKER_PROBABILITY: parseFloat(process.env.STICKER_PROBABILITY || "1"),
 
     // Nombre de messages conservés dans l'historique courant par groupe
-    HISTORY_LIMIT: parseInt(process.env.HISTORY_LIMIT || "30", 10),
+    HISTORY_LIMIT: parseInt(process.env.HISTORY_LIMIT || "10", 10),
 
     // Dossier de la session WhatsApp (repli local si Upstash indispo)
     AUTH_FOLDER: process.env.AUTH_FOLDER || "./auth_info",
